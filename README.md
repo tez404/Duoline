@@ -24,7 +24,7 @@ Não é necessário executar `npm install` nem instalar o LibreTranslate. O serv
 
 
 ```
-git clone https://github.com/ybook/Duoline.git
+git clone https://github.com/tez/Duoline.git
 cd Duoline
 npm start
 ```
