@@ -182,14 +182,6 @@
     object-fit: contain;
     }
     
-    .header-meta {
-      display: none;
-      color: var(--muted);
-    }
-    @media (min-width: 640px) {
-      .header-meta { display: inline; }
-    }
-
     .icon-button {
       display: inline-grid;
       place-items: center;
@@ -220,57 +212,7 @@
 
     main { padding-bottom: var(--space-8); }
 
-    /* ---------- herói / wordmark ---------- */
-    .hero {
-      padding-top: var(--space-7);
-      padding-bottom: var(--space-6);
-    }
-
-    .wordmark {
-      position: relative;
-      display: block;
-      font-weight: 800;
-      font-size: clamp(3.6rem, 24.5vw, 21rem);
-      line-height: 0.94;
-      letter-spacing: -0.035em;
-      user-select: none;
-      white-space: nowrap;
-    }
-
-    /* pílula-macron sobre o "o" — assinatura do wordmark */
-    .wordmark .o {
-      position: relative;
-      display: inline-block;
-    }
-    .wordmark .o::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 0.015em);
-      transform: translateX(-50%);
-      width: 0.78em;
-      height: 0.115em;
-      border-radius: 999px;
-      background: var(--text);
-      transition: background-color var(--theme-duration) ease;
-    }
-
-    .hero-sub {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-2) var(--space-4);
-      margin-top: var(--space-4);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--line);
-    }
-    .hero-sub h1 {
-      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
-      font-weight: 500;
-      letter-spacing: -0.01em;
-    }
-    .hero-sub .mono-label { color: var(--muted); }
+    main.container { padding-top: var(--space-5); }
 
     /* ---------- workspace (entrada) ---------- */
     .workspace {
@@ -410,6 +352,7 @@
       text-transform: uppercase;
       min-height: 44px;
     }
+    .status:not(.is-busy):not(.is-error) .status-dot { display: none; }
     .status-dot {
       width: 7px;
       height: 7px;
@@ -550,19 +493,6 @@
       font-size: 0.85rem;
     }
 
-    /* ---------- rodapé ---------- */
-    .footnote {
-      margin-top: var(--space-7);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      line-height: 1.8;
-      letter-spacing: 0.03em;
-      max-width: 72ch;
-    }
-
     /* ---------- toast ---------- */
     .toast {
       position: fixed;
@@ -623,10 +553,6 @@
 
     .container { max-width: 76rem; }
     main { padding-bottom: var(--space-6); }
-    .hero { padding-top: clamp(1.4rem, 4vh, 2.8rem); padding-bottom: var(--space-4); }
-    .wordmark { font-size: clamp(2.8rem, 15vw, 11rem); }
-    .hero-sub { margin-top: var(--space-3); padding-top: var(--space-2); }
-    .hero-sub h1 { font-size: clamp(1rem, 1.7vw, 1.25rem); }
     .mono-label { font-size: 0.68rem; }
 
     .workspace-head,
@@ -647,7 +573,6 @@
     .pair-original, .pair-translation { font-size: 0.9rem; line-height: 1.55; }
     .pair-copy { font-size: 0.65rem; }
     .results-empty { padding: var(--space-4) 0; font-size: 0.78rem; }
-    .footnote { margin-top: var(--space-5); padding-top: var(--space-2); font-size: 0.66rem; }
     .toast { bottom: var(--space-4); font-size: 0.72rem; padding: var(--space-2) var(--space-3); }
 
     @media (min-width: 761px) {
@@ -655,10 +580,6 @@
     }
 
     @media (max-width: 760px) {
-      .hero { padding-top: 1.5rem; }
-      .wordmark { font-size: clamp(2.65rem, 14.5vw, 6.8rem); }
-      .hero-sub { align-items: flex-start; }
-      .hero-sub .mono-label { max-width: 100%; }
       .workspace-foot { gap: 0.4rem 0.6rem; }
       .language-controls { gap: 0.35rem; }
       .language-controls select { min-height: 36px; }
@@ -666,8 +587,6 @@
     }
 
     @media (max-width: 380px) {
-      .hero-sub h1 { font-size: 0.95rem; }
-      .hero-sub .mono-label { font-size: 0.6rem; }
       .translate-button { padding-inline: 0.75rem; }
     }
   </style>
@@ -680,7 +599,6 @@
       </span>
       <span>Duoline</span>
     </a>
-    <span class="header-meta mono-label" aria-hidden="true">Tradutor</span>
     <button class="icon-button" id="themeToggle" type="button" aria-label="Alternar para tema claro" title="Alternar tema">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <circle cx="12" cy="12" r="4.2"/>
@@ -693,12 +611,7 @@
   </header>
 
   <main class="container">
-    <section class="hero" aria-labelledby="pageTitle">
-
-      <div class="hero-sub">
-        <h1 id="pageTitle">Compreenda cada palavra.</h1>
-      </div>
-    </section>
+    <h1 class="sr-only">Duoline</h1>
 
     <section class="workspace" aria-label="Texto de entrada">
       <div class="workspace-head">
@@ -746,9 +659,9 @@
     <div class="action-row">
       <p class="status" id="status" role="status" aria-live="polite">
         <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusText">Pronto para traduzir</span>
+        <span id="statusText"></span>
       </p>
-      <button class="translate-button" id="translateBtn" type="button">
+      <button class="translate-button" id="translateBtn" title="Ctrl ou Cmd + Enter" type="button">
         <span>Traduzir texto</span><span class="arrow" aria-hidden="true">&#8599;</span>
       </button>
     </div>
@@ -760,10 +673,6 @@
       </div>
       <div class="paired-list" id="pairedList"></div>
     </section>
-
-    <p class="footnote">
-      Traduções podem exigir revisão, especialmente em expressões conotativas. Ctrl/Cmd + Enter para traduzir.
-    </p>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -938,7 +847,7 @@
       els.sourceText.value = "";
       updateCounter();
       hideResults();
-      setStatus("idle", "Pronto para traduzir");
+      setStatus("idle", "");
       els.translateBtn.disabled = false;
       els.sourceText.focus();
     });
@@ -1181,8 +1090,7 @@
         await Promise.all([worker(), worker()]); // concorrência 2
         if (token !== runToken) return;
         renderResults(lines, translations, source, target);
-        setStatus("idle", `Tradução concluída — ${fmt.format(lines.length)} linhas`);
-        showToast("Tradução concluída");
+        setStatus("idle", "");
       } catch (err) {
         if (err.name === "AbortError" || token !== runToken) return;
         const msg = err.isQuota

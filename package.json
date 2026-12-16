@@ -1,6 +1,6 @@
 {
   "name": "duoline",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Minimal bilingual text translator",
   "scripts": { "start": "node server.js" },

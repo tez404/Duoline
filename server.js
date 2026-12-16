@@ -217,7 +217,14 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 server.listen(PORT, () => {
-  console.log(`Duoline disponível em http://localhost:${PORT}`);
+  const url = "http://localhost:" + server.address().port;
+  console.log("Duoline disponível em " + url);
+  if (process.platform === "win32" && process.argv.includes("--open")) {
+    const { execFile } = require("node:child_process");
+    execFile("cmd.exe", ["/d", "/c", "start", "", url], { windowsHide: true }, (error) => {
+      if (error) console.warn("Abra " + url + " no navegador.");
+    });
+  }
   console.log("Tradução: MyMemory API (sem chave de API).");
   console.log(MYMEMORY_EMAIL ? "E-mail de contato configurado; a cota publicada é de até 50.000 caracteres/dia." : "Modo anônimo: cota gratuita publicada de 5.000 caracteres/dia.");
 });
