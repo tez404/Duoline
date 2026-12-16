@@ -14,7 +14,7 @@ npm start
 
 Abra http://localhost:3000. Para trocar a porta, defina `PORT` antes de iniciar o servidor. No Windows, `start-duoline.bat` também abre o navegador assim que o servidor está pronto.
 
-## Onde mexer
+## Sobre
 
 A interface, os estilos e a lógica de tradução ficam em `public/index.html`. O navegador envia o texto em blocos diretamente ao MyMemory. Se a resposta perder as quebras de linha, o cliente traduz cada linha daquele bloco separadamente.
 
