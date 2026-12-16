@@ -4,62 +4,242 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Duoline — traduza textos e leia o original e a tradução lado a lado, linha por linha.">
-  <meta name="theme-color" content="#000000" id="metaTheme">
+  <meta name="theme-color" content="#0a0a0a" id="metaTheme">
   <title>Duoline</title>
   <link rel="icon" href="favicon.ico" type="image/x-icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* primitivos */
-      --c-black: oklch(0 0 0);
-      --c-white: oklch(1 0 0);
-      --c-gray-16: oklch(0.16 0 0);   /* superfície escura elevada */
-      --c-gray-24: oklch(0.24 0 0);   /* hairline escuro */
-      --c-gray-98: oklch(0.985 0 0);  /* superfície clara elevada */
-      --c-gray-90: oklch(0.91 0 0);   /* hairline claro */
-
-      /* semânticos — tema escuro (padrão) */
-      --bg: var(--c-black);
-      --surface: var(--c-gray-16);
-      --line: var(--c-gray-24);
-      --text: var(--c-white);
-      --muted: oklch(0.64 0 0);
-      --inverted-bg: var(--c-white);
-      --inverted-text: var(--c-black);
-
-      /* tipografia */
-      --font-body: "Be Vietnam Pro", "Helvetica Neue", Arial, sans-serif;
-      --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-
-      /* espaçamento (escala 4/8px) */
-      --gutter: 1.2rem;
-      --space-1: 0.4rem;
-      --space-2: 0.8rem;
-      --space-3: 1.2rem;
-      --space-4: 1.6rem;
-      --space-5: 2.4rem;
-      --space-6: 3.2rem;
-      --space-7: 4.8rem;
-      --space-8: 6.4rem;
-
-      /* camadas */
-      --z-header: 10;
-      --z-toast: 20;
-
-      /* transição de troca de tema (600ms, como o padrão de referência) */
-      --theme-duration: 600ms;
+      color-scheme: dark;
+      --bg: #0a0a0a;
+      --surface: #121212;
+      --line: #2b2b2b;
+      --text: #f3f3f3;
+      --muted: #a2a2a2;
+      --hover: #222;
+      --danger: #ffabab;
+      --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
     }
 
     [data-theme="light"] {
-      --bg: var(--c-white);
-      --surface: var(--c-gray-98);
-      --line: var(--c-gray-90);
-      --text: var(--c-black);
-      --muted: oklch(0.46 0 0);
-      --inverted-bg: var(--c-black);
-      --inverted-text: var(--c-white);
+      color-scheme: light;
+      --bg: #f5f5f3;
+      --surface: #fff;
+      --line: #deded9;
+      --text: #151515;
+      --muted: #62625e;
+      --hover: #efefed;
+      --danger: #9d2424;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font: 1rem/1.55 "Be Vietnam Pro", system-ui, sans-serif;
+    }
+
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    ::selection { background: var(--text); color: var(--bg); }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+    .container {
+      width: min(calc(100% - clamp(1.5rem, 6vw, 4rem)), 56rem);
+      margin-inline: auto;
+    }
+
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .site-header h1 { margin: 0; font: inherit; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: inherit;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-mark { width: 21px; height: 21px; }
+
+    button, select { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { cursor: default; opacity: 0.45; }
+
+    .icon-button, .swap-button, .text-button, .pair-copy {
+      display: inline-grid;
+      place-items: center;
+      min-height: 44px;
+      min-width: 44px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      padding-inline: 0.65rem;
+    }
+
+    button:not(:disabled):hover { color: var(--text); background: var(--hover); }
+    button svg { display: block; width: 18px; height: 18px; }
+    [data-theme="dark"] .icon-moon, [data-theme="light"] .icon-sun { display: none; }
+
+    main { padding-block: clamp(1.5rem, 7vh, 4rem); }
+
+    .workspace {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .language-controls, .workspace-foot, .results-head {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .language-controls { border-bottom: 1px solid var(--line); }
+    select {
+      min-width: 0;
+      min-height: 44px;
+      padding-inline: 0.5rem;
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font: 0.875rem var(--mono);
+    }
+
+    select:hover { border-color: var(--line); }
+    .swap-button { border: 1px solid var(--line); }
+
+    #sourceText {
+      display: block;
+      width: 100%;
+      min-height: 12rem;
+      height: clamp(12rem, 35vh, 19rem);
+      max-height: 65vh;
+      resize: vertical;
+      border: 0;
+      border-radius: 0;
+      padding: 1.2rem;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+
+    #sourceText::placeholder { color: var(--muted); }
+    #sourceText:focus-visible { outline-offset: -3px; }
+    .workspace-foot { border-top: 1px solid var(--line); }
+
+    .counter {
+      margin-inline-end: auto;
+      padding-inline-start: 0.45rem;
+      font: 0.75rem var(--mono);
+      color: var(--muted);
+    }
+
+    .counter.is-limit, .status.is-error { color: var(--danger); }
+    .text-button { font-size: 0.875rem; white-space: nowrap; }
+
+    .translate-button {
+      min-height: 44px;
+      padding-inline: 1rem;
+      border: 1px solid var(--text);
+      border-radius: 6px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .workspace .translate-button:not(:disabled):hover {
+      background: var(--hover);
+      color: var(--text);
+    }
+
+    .status {
+      margin: 0.75rem 0 0;
+      color: var(--muted);
+      font: 0.8rem/1.5 var(--mono);
+    }
+
+    .status:empty { margin: 0; }
+
+    .results {
+      margin-top: 2rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+
+    .results-head { justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .results-head h2 { margin: 0 0 0 0.45rem; font-size: 0.95rem; font-weight: 700; }
+    .pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+      align-items: start;
+      gap: 0.75rem;
+      padding: 0.55rem 0.75rem 0.55rem 1.2rem;
+    }
+
+    .pair + .pair { border-top: 1px solid var(--line); }
+    .pair-original, .pair-translation {
+      margin: 0;
+      padding-block: 0.6rem;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .pair-original { color: var(--muted); }
+    .pair-copy { min-width: 0; padding: 0; }
+
+    .toast {
+      position: fixed;
+      inset: auto auto 1.25rem 50%;
+      transform: translateX(-50%);
+      max-width: calc(100% - 2rem);
+      padding: 0.65rem 0.9rem;
+      border-radius: 6px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 0.875rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+    .toast.is-visible { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .language-controls { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); }
+      .pair { grid-template-columns: minmax(0, 1fr) 44px; gap: 0 0.5rem; }
+      .pair-original, .pair-translation { grid-column: 1; padding-block: 0.25rem; }
+      .pair-copy { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .toast { transition: none; }
     }
 
     /* ---------- transição circular de tema ---------- */
@@ -108,579 +288,16 @@
       clip-path: circle(var(--theme-wipe-radius) at var(--theme-wipe-x) var(--theme-wipe-y));
     }
 
-    /* ---------- reset ---------- */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      scroll-behavior: smooth;
-      -webkit-text-size-adjust: 100%;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 1rem;
-      line-height: 1.6;
-      min-height: 100dvh;
-      transition: background-color var(--theme-duration) ease,
-                  color var(--theme-duration) ease;
-      /* troca de tema com repaint mínimo */
-    }
-
-    ::selection { background: var(--text); color: var(--bg); }
-
-    /* ---------- utilitários ---------- */
-    .sr-only {
-      position: absolute; width: 1px; height: 1px;
-      padding: 0; margin: -1px; overflow: hidden;
-      clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-    }
-
-    .mono-label {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    :focus-visible {
-      outline: 2px solid var(--text);
-      outline-offset: 3px;
-    }
-
-    /* ---------- cabeçalho ---------- */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: var(--z-header);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: var(--space-3) var(--gutter);
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
-      transition: background-color var(--theme-duration) ease;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      color: var(--text);
-      text-decoration: none;
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      min-height: 44px; /* alvo de toque */
-    }
-
-    .brand-mark img {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
-    }
-    
-    .header-meta {
-      display: none;
-      color: var(--muted);
-    }
-    @media (min-width: 640px) {
-      .header-meta { display: inline; }
-    }
-
-    .icon-button {
-      display: inline-grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 0;
-      cursor: pointer;
-      transition: background-color 160ms ease, color 160ms ease;
-    }
-    .icon-button:hover { background: var(--text); color: var(--bg); }
-    .icon-button:active { transform: translateY(1px); }
-    .icon-button svg { width: 18px; height: 18px; display: block; }
-
-    [data-theme="dark"] .icon-sun { display: block; }
-    [data-theme="dark"] .icon-moon { display: none; }
-    [data-theme="light"] .icon-sun { display: none; }
-    [data-theme="light"] .icon-moon { display: block; }
-
-    /* ---------- estrutura ---------- */
-    .container {
-      max-width: 90em;
-      margin-inline: auto;
-      padding-inline: var(--gutter);
-    }
-
-    main { padding-bottom: var(--space-8); }
-
-    /* ---------- herói / wordmark ---------- */
-    .hero {
-      padding-top: var(--space-7);
-      padding-bottom: var(--space-6);
-    }
-
-    .wordmark {
-      position: relative;
-      display: block;
-      font-weight: 800;
-      font-size: clamp(3.6rem, 24.5vw, 21rem);
-      line-height: 0.94;
-      letter-spacing: -0.035em;
-      user-select: none;
-      white-space: nowrap;
-    }
-
-    /* pílula-macron sobre o "o" — assinatura do wordmark */
-    .wordmark .o {
-      position: relative;
-      display: inline-block;
-    }
-    .wordmark .o::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: calc(100% + 0.015em);
-      transform: translateX(-50%);
-      width: 0.78em;
-      height: 0.115em;
-      border-radius: 999px;
-      background: var(--text);
-      transition: background-color var(--theme-duration) ease;
-    }
-
-    .hero-sub {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-2) var(--space-4);
-      margin-top: var(--space-4);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--line);
-    }
-    .hero-sub h1 {
-      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
-      font-weight: 500;
-      letter-spacing: -0.01em;
-    }
-    .hero-sub .mono-label { color: var(--muted); }
-
-    /* ---------- workspace (entrada) ---------- */
-    .workspace {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      transition: background-color var(--theme-duration) ease,
-                  border-color var(--theme-duration) ease;
-    }
-
-    .workspace-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-      padding: var(--space-2) var(--space-3);
-      border-bottom: 1px solid var(--line);
-    }
-    .workspace-head .mono-label { color: var(--muted); }
-    .counter { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .counter.is-limit { color: var(--text); }
-
-    #sourceText {
-      display: block;
-      width: 100%;
-      min-height: 11rem;
-      max-height: 40vh;
-      padding: var(--space-3);
-      background: transparent;
-      color: var(--text);
-      border: 0;
-      border-radius: 0;
-      resize: vertical;
-      font-family: var(--font-body);
-      font-size: 1.05rem;
-      line-height: 1.7;
-    }
-    #sourceText::placeholder { color: var(--muted); opacity: 0.7; }
-    #sourceText:focus { outline: none; }
-    .workspace:focus-within { border-color: var(--text); }
-
-    .workspace-foot {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2) var(--space-3);
-      padding: var(--space-2) var(--space-3);
-      border-top: 1px solid var(--line);
-    }
-
-    .language-controls {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: var(--space-1);
-    }
-
-    select {
-      appearance: none;
-      -webkit-appearance: none;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      letter-spacing: 0.04em;
-      color: var(--text);
-      background: transparent;
-      border: 1px solid var(--line);
-      border-radius: 0;
-      padding: 0.55rem 1.9rem 0.55rem 0.7rem;
-      min-height: 44px;
-      cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.7rem center;
-      transition: border-color 160ms ease;
-    }
-    select:hover, select:focus-visible { border-color: var(--text); }
-    select option { background: var(--bg); color: var(--text); }
-
-    .swap-button {
-      display: inline-grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 0;
-      cursor: pointer;
-      transition: background-color 160ms ease, color 160ms ease;
-    }
-    .swap-button:hover { background: var(--text); color: var(--bg); }
-    .swap-button:active { transform: translateY(1px); }
-    .swap-button svg { width: 16px; height: 16px; display: block; }
-
-    .text-button {
-      background: none;
-      border: 0;
-      border-radius: 0;
-      color: var(--text);
-      cursor: pointer;
-      padding: var(--space-1) 0;
-      min-height: 44px;
-      position: relative;
-    }
-    /* sublinhado animado em duas camadas */
-    .text-button::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: 0.45rem;
-      height: 1px;
-      background: var(--text);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 200ms ease-out;
-    }
-    .text-button:hover::after,
-    .text-button:focus-visible::after { transform: scaleX(1); }
-
-    /* ---------- linha de ação ---------- */
-    .action-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-      margin-top: var(--space-4);
-    }
-
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-2);
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      min-height: 44px;
-    }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      background: var(--muted);
-      flex: none;
-    }
-    .status.is-busy .status-dot { background: var(--text); animation: pulse 1s ease-in-out infinite; }
-    .status.is-error { color: var(--text); }
-    .status.is-error .status-dot { background: var(--text); }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    .translate-button {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--space-3);
-      min-height: 52px;
-      padding: 0 var(--space-5);
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--text);
-      border-radius: 0;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background-color 180ms ease, color 180ms ease;
-    }
-    .translate-button .arrow { transition: transform 180ms ease-out; }
-    .translate-button:hover:not(:disabled),
-    .translate-button:focus-visible:not(:disabled) {
-      background: var(--text);
-      color: var(--bg);
-    }
-    .translate-button:hover:not(:disabled) .arrow { transform: translate(2px, -2px); }
-    .translate-button:active:not(:disabled) { transform: translateY(1px); }
-    .translate-button:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    /* ---------- resultados ---------- */
-    .results { margin-top: var(--space-7); }
-
-    .results-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--space-2) var(--space-3);
-      padding-bottom: var(--space-2);
-      border-bottom: 1px solid var(--text);
-    }
-    .results-head .mono-label strong { font-weight: 500; color: var(--text); }
-    .results-head .mono-label span { color: var(--muted); }
-
-    .paired-list { margin-top: var(--space-2); }
-
-    .pair {
-      display: grid;
-      grid-template-columns: 3rem 1fr 1fr auto;
-      gap: var(--space-3);
-      align-items: start;
-      padding: var(--space-3) 0;
-      border-bottom: 1px solid var(--line);
-      /* entrada escalonada: só transform/opacity, <300ms */
-      opacity: 0;
-      transform: translateY(6px);
-      animation: pair-in 240ms ease-out forwards;
-    }
-    @keyframes pair-in {
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .pair-index {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--muted);
-      padding-top: 0.2em;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-    }
-
-    .pair-original, .pair-translation {
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-      line-height: 1.65;
-    }
-    .pair-original { color: var(--muted); }
-    .pair-translation { color: var(--text); font-weight: 500; }
-    .pair-translation.is-empty { color: var(--muted); font-weight: 400; font-style: italic; }
-
-    .pair-copy {
-      opacity: 0;
-      background: none;
-      border: 0;
-      color: var(--muted);
-      cursor: pointer;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: var(--space-1);
-      min-height: 32px;
-      transition: opacity 160ms ease, color 160ms ease;
-    }
-    .pair:hover .pair-copy,
-    .pair-copy:focus-visible { opacity: 1; color: var(--text); }
-    .pair-copy:hover { text-decoration: underline; }
-    @media (hover: none) { .pair-copy { opacity: 1; } }
-
-    @media (max-width: 760px) {
-      .pair { grid-template-columns: 2.2rem 1fr; grid-template-areas: "idx orig" "idx trans" "idx copy"; row-gap: var(--space-1); }
-      .pair-index { grid-area: idx; }
-      .pair-original { grid-area: orig; }
-      .pair-translation { grid-area: trans; }
-      .pair-copy { grid-area: copy; justify-self: start; }
-
-      /* controles de idioma em coluna; seta de inversão girada 90° */
-      .language-controls {
-        flex-direction: column;
-        align-items: stretch;
-        width: 100%;
-      }
-      .language-controls select { width: 100%; }
-      .swap-button { align-self: center; }
-      .swap-button svg { transform: rotate(90deg); }
-    }
-
-    .results-empty {
-      padding: var(--space-5) 0;
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-    }
-
-    /* ---------- rodapé ---------- */
-    .footnote {
-      margin-top: var(--space-7);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      line-height: 1.8;
-      letter-spacing: 0.03em;
-      max-width: 72ch;
-    }
-
-    /* ---------- toast ---------- */
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: var(--space-5);
-      z-index: var(--z-toast);
-      transform: translate(-50%, calc(100% + var(--space-5)));
-      background: var(--inverted-bg);
-      color: var(--inverted-text);
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      letter-spacing: 0.05em;
-      padding: var(--space-2) var(--space-4);
-      border-radius: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: transform 220ms ease-out, opacity 220ms ease-out;
-      max-width: min(90vw, 34rem);
-      text-align: center;
-    }
-    .toast.is-visible {
-      transform: translate(-50%, 0);
-      opacity: 1;
-    }
-
-    /* ---------- movimento reduzido ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-      .pair { opacity: 1; transform: none; }
-    }
-    /* ---------- interface compacta ---------- */
-    :root {
-      --gutter: 1rem;
-      --space-1: 0.3rem;
-      --space-2: 0.55rem;
-      --space-3: 0.8rem;
-      --space-4: 1.1rem;
-      --space-5: 1.6rem;
-      --space-6: 2.1rem;
-      --space-7: 3rem;
-      --space-8: 4rem;
-    }
-
-.brand-mark {
-    width: 1rem;
-    height: 1rem;
-    display: inline-block;
-    background-image: url("favicon.ico");
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-}
-
-    .container { max-width: 76rem; }
-    main { padding-bottom: var(--space-6); }
-    .hero { padding-top: clamp(1.4rem, 4vh, 2.8rem); padding-bottom: var(--space-4); }
-    .wordmark { font-size: clamp(2.8rem, 15vw, 11rem); }
-    .hero-sub { margin-top: var(--space-3); padding-top: var(--space-2); }
-    .hero-sub h1 { font-size: clamp(1rem, 1.7vw, 1.25rem); }
-    .mono-label { font-size: 0.68rem; }
-
-    .workspace-head,
-    .workspace-foot { padding: 0.55rem 0.75rem; }
-    #sourceText { min-height: 8rem; max-height: 35vh; padding: 0.8rem; font-size: 0.95rem; line-height: 1.6; }
-    .counter { font-size: 0.66rem; }
-    select { min-height: 36px; padding: 0.4rem 1.65rem 0.4rem 0.55rem; font-size: 0.72rem; }
-    .swap-button { width: 36px; height: 36px; }
-    .swap-button svg { width: 14px; height: 14px; }
-    .text-button { min-height: 34px; }
-    .text-button::after { bottom: 0.25rem; }
-
-    .action-row { margin-top: var(--space-3); gap: var(--space-2); }
-    .status { min-height: 34px; font-size: 0.68rem; }
-    .translate-button { min-height: 42px; padding: 0 1.1rem; gap: 0.7rem; font-size: 0.75rem; }
-    .results { margin-top: var(--space-5); }
-    .pair { gap: var(--space-2); padding: var(--space-2) 0; }
-    .pair-original, .pair-translation { font-size: 0.9rem; line-height: 1.55; }
-    .pair-copy { font-size: 0.65rem; }
-    .results-empty { padding: var(--space-4) 0; font-size: 0.78rem; }
-    .footnote { margin-top: var(--space-5); padding-top: var(--space-2); font-size: 0.66rem; }
-    .toast { bottom: var(--space-4); font-size: 0.72rem; padding: var(--space-2) var(--space-3); }
-
-    @media (min-width: 761px) {
-      .language-controls { gap: 0.35rem; }
-    }
-
-    @media (max-width: 760px) {
-      .hero { padding-top: 1.5rem; }
-      .wordmark { font-size: clamp(2.65rem, 14.5vw, 6.8rem); }
-      .hero-sub { align-items: flex-start; }
-      .hero-sub .mono-label { max-width: 100%; }
-      .workspace-foot { gap: 0.4rem 0.6rem; }
-      .language-controls { gap: 0.35rem; }
-      .language-controls select { min-height: 36px; }
-      .swap-button { width: 34px; height: 34px; }
-    }
-
-    @media (max-width: 380px) {
-      .hero-sub h1 { font-size: 0.95rem; }
-      .hero-sub .mono-label { font-size: 0.6rem; }
-      .translate-button { padding-inline: 0.75rem; }
-    }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="/" aria-label="Duoline — início">
-      <span>
-        <img src="favicon.ico" class="brand-mark" alt="Logo">
-      </span>
-      <span>Duoline</span>
-    </a>
-    <span class="header-meta mono-label" aria-hidden="true">Tradutor</span>
+  <header class="site-header container">
+    <h1>
+      <a class="brand" href="/">
+        <img src="favicon.ico" class="brand-mark" alt="">
+        Duoline
+      </a>
+    </h1>
     <button class="icon-button" id="themeToggle" type="button" aria-label="Alternar para tema claro" title="Alternar tema">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
         <circle cx="12" cy="12" r="4.2"/>
@@ -693,78 +310,64 @@
   </header>
 
   <main class="container">
-    <section class="hero" aria-labelledby="pageTitle">
-
-      <div class="hero-sub">
-        <h1 id="pageTitle">Compreenda cada palavra.</h1>
+    <section class="workspace" aria-label="Tradutor">
+      <div class="language-controls">
+        <label class="sr-only" for="sourceLang">Idioma original</label>
+        <select id="sourceLang" aria-label="Idioma original">
+          <option value="auto" selected>Detectar idioma</option>
+          <option value="en">Inglês</option>
+          <option value="pt">Português</option>
+          <option value="es">Espanhol</option>
+          <option value="fr">Francês</option>
+          <option value="de">Alemão</option>
+          <option value="it">Italiano</option>
+          <option value="ja">Japonês</option>
+          <option value="ko">Coreano</option>
+          <option value="zh-CN">Chinês</option>
+        </select>
+        <button class="swap-button" id="swapLangs" type="button" aria-label="Inverter idiomas" title="Inverter idiomas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/>
+          </svg>
+        </button>
+        <label class="sr-only" for="targetLang">Idioma da tradução</label>
+        <select id="targetLang" aria-label="Idioma da tradução">
+          <option value="pt" selected>Português</option>
+          <option value="en">Inglês</option>
+          <option value="es">Espanhol</option>
+          <option value="fr">Francês</option>
+          <option value="de">Alemão</option>
+          <option value="it">Italiano</option>
+          <option value="ja">Japonês</option>
+          <option value="ko">Coreano</option>
+          <option value="zh-CN">Chinês</option>
+        </select>
       </div>
-    </section>
-
-    <section class="workspace" aria-label="Texto de entrada">
-      <div class="workspace-head">
-        <label class="mono-label" for="sourceText">Texto original</label>
-        <span class="counter mono-label" id="charCount">0 / 30.000</span>
-      </div>
-      <textarea id="sourceText" placeholder="Cole seu texto aqui…" maxlength="30000" spellcheck="true" aria-describedby="charCount"></textarea>
+      <label class="sr-only" for="sourceText">Texto original</label>
+      <textarea id="sourceText" placeholder="Cole ou digite seu texto" maxlength="30000" spellcheck="true" aria-describedby="charCount"></textarea>
       <div class="workspace-foot">
-        <div class="language-controls">
-          <label class="sr-only" for="sourceLang">Idioma original</label>
-          <select id="sourceLang" aria-label="Idioma original">
-            <option value="auto" selected>Detectar idioma</option>
-            <option value="en">Inglês</option>
-            <option value="pt">Português</option>
-            <option value="es">Espanhol</option>
-            <option value="fr">Francês</option>
-            <option value="de">Alemão</option>
-            <option value="it">Italiano</option>
-            <option value="ja">Japonês</option>
-            <option value="ko">Coreano</option>
-            <option value="zh-CN">Chinês</option>
-          </select>
-          <button class="swap-button" id="swapLangs" type="button" aria-label="Inverter idiomas" title="Inverter idiomas">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <path d="M4 8h13l-3.2-3.2M20 16H7l3.2 3.2"/>
-            </svg>
-          </button>
-          <label class="sr-only" for="targetLang">Idioma da tradução</label>
-          <select id="targetLang" aria-label="Idioma da tradução">
-            <option value="pt" selected>Português</option>
-            <option value="en">Inglês</option>
-            <option value="es">Espanhol</option>
-            <option value="fr">Francês</option>
-            <option value="de">Alemão</option>
-            <option value="it">Italiano</option>
-            <option value="ja">Japonês</option>
-            <option value="ko">Coreano</option>
-            <option value="zh-CN">Chinês</option>
-          </select>
-        </div>
-        <button class="text-button mono-label" id="clearBtn" type="button">Limpar</button>
+        <span class="counter" id="charCount">0 / 30.000</span>
+        <button class="text-button" id="clearBtn" type="button">Limpar</button>
+        <button class="translate-button" id="translateBtn" type="button">Traduzir</button>
       </div>
     </section>
-
-    <div class="action-row">
-      <p class="status" id="status" role="status" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusText">Pronto para traduzir</span>
-      </p>
-      <button class="translate-button" id="translateBtn" type="button">
-        <span>Traduzir texto</span><span class="arrow" aria-hidden="true">&#8599;</span>
-      </button>
-    </div>
+    <p class="status" id="status" role="status"></p>
 
     <section class="results" id="results" hidden aria-labelledby="resultsTitle">
       <div class="results-head">
-        <p class="mono-label" id="resultsTitle"><strong>Resultado</strong> <span id="resultsMeta"></span></p>
-        <button class="text-button mono-label" id="copyAll" type="button">Copiar tudo</button>
+        <h2 id="resultsTitle">Tradução</h2>
+        <button class="text-button" id="copyAll" type="button">Copiar tudo</button>
       </div>
       <div class="paired-list" id="pairedList"></div>
     </section>
-
-    <p class="footnote">
-      Traduções podem exigir revisão, especialmente em expressões conotativas. Ctrl/Cmd + Enter para traduzir.
-    </p>
   </main>
+
+  <template id="copyIcon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <rect x="8" y="8" width="12" height="12" rx="2"/>
+      <path d="M16 5H6a1 1 0 0 0-1 1v10"/>
+    </svg>
+  </template>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -808,10 +411,9 @@
       swapLangs: $("swapLangs"),
       clearBtn: $("clearBtn"),
       status: $("status"),
-      statusText: $("statusText"),
       translateBtn: $("translateBtn"),
       results: $("results"),
-      resultsMeta: $("resultsMeta"),
+      copyIcon: $("copyIcon"),
       pairedList: $("pairedList"),
       copyAll: $("copyAll"),
       toast: $("toast"),
@@ -826,7 +428,7 @@
        ============================================================ */
     function applyTheme(theme, { persist = true } = {}) {
       els.html.dataset.theme = theme;
-      els.metaTheme.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
+      els.metaTheme.setAttribute("content", theme === "dark" ? "#0a0a0a" : "#f5f5f3");
       els.themeToggle.setAttribute(
         "aria-label",
         theme === "dark" ? "Alternar para tema claro" : "Alternar para tema escuro"
@@ -894,7 +496,7 @@
       wipe.style.setProperty("--theme-wipe-x", `${x}px`);
       wipe.style.setProperty("--theme-wipe-y", `${y}px`);
       wipe.style.setProperty("--theme-wipe-radius", `${radius}px`);
-      wipe.style.backgroundColor = nextTheme === "light" ? "#fff" : "#000";
+      wipe.style.backgroundColor = nextTheme === "light" ? "#f5f5f3" : "#0a0a0a";
 
       const finishFallback = () => {
         els.html.classList.add("theme-instant");
@@ -938,7 +540,7 @@
       els.sourceText.value = "";
       updateCounter();
       hideResults();
-      setStatus("idle", "Pronto para traduzir");
+      setStatus("idle", "");
       els.translateBtn.disabled = false;
       els.sourceText.focus();
     });
@@ -954,8 +556,6 @@
     function syncSwapState() {
       // sem idioma de origem definido não há o que inverter
       els.swapLangs.disabled = els.sourceLang.value === "auto";
-      els.swapLangs.style.opacity = els.swapLangs.disabled ? "0.35" : "1";
-      els.swapLangs.style.cursor = els.swapLangs.disabled ? "not-allowed" : "pointer";
     }
 
     els.sourceLang.addEventListener("change", () => { syncSwapState(); hideResults(); });
@@ -965,9 +565,8 @@
        Status
        ============================================================ */
     function setStatus(kind, message) {
-      els.status.classList.toggle("is-busy", kind === "busy");
       els.status.classList.toggle("is-error", kind === "error");
-      els.statusText.textContent = message;
+      els.status.textContent = message;
     }
 
     /* ============================================================
@@ -1181,8 +780,7 @@
         await Promise.all([worker(), worker()]); // concorrência 2
         if (token !== runToken) return;
         renderResults(lines, translations, source, target);
-        setStatus("idle", `Tradução concluída — ${fmt.format(lines.length)} linhas`);
-        showToast("Tradução concluída");
+        setStatus("idle", "");
       } catch (err) {
         if (err.name === "AbortError" || token !== runToken) return;
         const msg = err.isQuota
@@ -1205,41 +803,34 @@
     }
 
     function renderResults(lines, translations, source, target) {
-      const langLabel = (code) =>
-        els.targetLang.querySelector(`option[value="${code}"]`)?.textContent ?? code;
-      els.resultsMeta.textContent =
-        `— ${fmt.format(lines.length)} linhas · ${langLabel(source).toLowerCase()} → ${langLabel(target).toLowerCase()}`;
-
       const frag = document.createDocumentFragment();
       lines.forEach((original, i) => {
         const translated = translations[i] ?? "";
         const pair = document.createElement("div");
         pair.className = "pair";
-        pair.style.animationDelay = `${Math.min(i * 24, 480)}ms`;
-
-        const index = document.createElement("span");
-        index.className = "pair-index";
-        index.textContent = String(i + 1).padStart(2, "0");
 
         const orig = document.createElement("p");
         orig.className = "pair-original";
+        orig.lang = source;
         orig.textContent = original || " ";
 
         const trans = document.createElement("p");
-        trans.className = "pair-translation" + (translated ? "" : " is-empty");
+        trans.className = "pair-translation";
+        trans.lang = target;
         trans.textContent = translated || "—";
 
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "pair-copy";
-        copyBtn.textContent = "Copiar";
+        copyBtn.append(els.copyIcon.content.cloneNode(true));
+        copyBtn.title = "Copiar linha";
         copyBtn.setAttribute("aria-label", `Copiar tradução da linha ${i + 1}`);
         copyBtn.addEventListener("click", async () => {
           const ok = await copyText(translated || original);
           showToast(ok ? `Linha ${i + 1} copiada` : "Não foi possível copiar");
         });
 
-        pair.append(index, orig, trans, copyBtn);
+        pair.append(orig, trans, copyBtn);
         frag.appendChild(pair);
       });
 
